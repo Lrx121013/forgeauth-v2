@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 桌面长按静态捷径 3 项（源文档 §8；MainActivity 已声明 meta-data） -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="scan"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_camera"
+        android:shortcutShortLabel="@string/sc_scan"
+        android:shortcutLongLabel="@string/sc_scan">
+        <intent
+            android:action="com.lrxstudio.forgeauth.SCAN"
+            android:targetPackage="com.lrxstudio.forgeauth"
+            android:targetClass="com.lrxstudio.forgeauth.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_menu_search"
+        android:shortcutShortLabel="@string/sc_search"
+        android:shortcutLongLabel="@string/sc_search">
+        <intent
+            android:action="com.lrxstudio.forgeauth.SEARCH"
+            android:targetPackage="com.lrxstudio.forgeauth"
+            android:targetClass="com.lrxstudio.forgeauth.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="lock"
+        android:enabled="true"
+        android:icon="@android:drawable/ic_lock_idle_lock"
+        android:shortcutShortLabel="@string/sc_lock"
+        android:shortcutLongLabel="@string/sc_lock">
+        <intent
+            android:action="com.lrxstudio.forgeauth.LOCK"
+            android:targetPackage="com.lrxstudio.forgeauth"
+            android:targetClass="com.lrxstudio.forgeauth.MainActivity" />
+    </shortcut>
+</shortcuts>

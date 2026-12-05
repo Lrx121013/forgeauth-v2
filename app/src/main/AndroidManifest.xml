@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 权限恰好 9 项（源文档 §10 / spec §6）：不加存储/精确闹钟/位置。 -->
+<!-- 权限恰好 9 项（源文档 §10）；不申请存储/精确闹钟/位置 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.CAMERA" />
@@ -10,24 +10,18 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- 第 9 项：EXPLORE_FILE_SERVICE 不需要；Quick Settings 磁贴无需额外权限。
-         spec §6 列 8 名 + 「恰好 9 项」，缺口按「云走 HTTPS 需网络状态自检」补 ACCESS_NETWORK_STATE。 -->
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
-    <uses-feature
-        android:name="android.hardware.camera"
-        android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:name=".ForgeApplication"
         android:allowBackup="false"
-        android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.ForgeAuth">
 
+        <!-- BiometricPrompt 要求 FragmentActivity 宿主（§13-4）：MainActivity 继承它 -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -37,22 +31,67 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- D-05 深链：SEND 文本 + VIEW otpauth → 添加页预填 -->
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
-            </intent-filter>
-            <intent-filter>
+            <!-- 深链 otpauth://（§8） -->
+            <intent-filter android:autoVerify="false">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="otpauth" />
             </intent-filter>
+            <!-- SEND text/plain（批量 URI / 迁移码粘贴接收） -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- 桌面长按捷径（漏 meta-data 则永不显示——§8 踩坑） -->
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/forge_shortcuts" />
         </activity>
-    </application>
 
+        <!-- zxing 扫码全屏页（4.3.0，无 GMS 依赖） -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="portrait"
+            android:stateNotNeeded="true"
+            android:exported="false"
+            tools:replace="android:screenOrientation"
+            xmlns:tools="http://schemas.android.com/tools" />
+
+        <!-- QS 磁贴：锁定保险库 -->
+        <service
+            android:name=".integration.ForgeTileService"
+            android:exported="true"
+            android:icon="@android:drawable/ic_lock_idle_lock"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- 剪贴板自毁 specialUse 前台服务（§5.2/§8） -->
+        <service
+            android:name=".integration.ClipboardGuardService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Timed clipboard clearing of one-time codes for privacy" />
+        </service>
+
+        <!-- Glance Widget（updatePeriodMillis 不设——周期刷新不可行，§8） -->
+        <receiver
+            android:name=".integration.ForgeWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+
+    </application>
 </manifest>

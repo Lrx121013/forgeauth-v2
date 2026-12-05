@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- allowBackup=false 之外，云传输/设备迁移也排除全部数据（源文档 §10 / D-13）。 -->
+<!-- allowBackup=false 的配套：云备份与设备迁移全部排除（源文档 §10） -->
 <data-extraction-rules>
     <cloud-backup>
-        <exclude domain="root" />
+        <exclude domain="root" path="." />
         <exclude domain="file" path="." />
         <exclude domain="database" path="." />
         <exclude domain="sharedpref" path="." />
         <exclude domain="external" path="." />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="root" />
+        <exclude domain="root" path="." />
         <exclude domain="file" path="." />
         <exclude domain="database" path="." />
         <exclude domain="sharedpref" path="." />

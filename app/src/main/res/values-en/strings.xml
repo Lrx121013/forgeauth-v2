@@ -139,4 +139,8 @@
     <string name="biometric_title">Verify identity</string>
     <string name="biometric_use_pin">Use passcode</string>
     <string name="import_failed">Import failed: unsupported format or corrupted file</string>
+    <string name="sc_scan">Scan</string>
+    <string name="sc_search">Search</string>
+    <string name="sc_lock">Lock</string>
+    <string name="widget_desc">ForgeAuth single-code card</string>
 </resources>

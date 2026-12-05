@@ -140,4 +140,8 @@
     <string name="biometric_title">验证身份</string>
     <string name="biometric_use_pin">使用密码</string>
     <string name="import_failed">导入失败：格式不支持或文件损坏</string>
+    <string name="sc_scan">扫码</string>
+    <string name="sc_search">搜索</string>
+    <string name="sc_lock">锁定</string>
+    <string name="widget_desc">ForgeAuth 单码卡片</string>
 </resources>
