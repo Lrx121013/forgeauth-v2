@@ -143,4 +143,10 @@
     <string name="sc_search">Search</string>
     <string name="sc_lock">Lock</string>
     <string name="widget_desc">ForgeAuth single-code card</string>
+    <string name="mnemonic_title">Mnemonic backup</string>
+    <string name="mnemonic_warn">This generates a fresh 12-word English phrase that can restore your vault on a new device. Write it down offline. Generate?</string>
+    <string name="mnemonic_done">I wrote it down</string>
+    <string name="reset_warn1">Reset deletes every account and key on this device, permanently. Continue?</string>
+    <string name="reset_warn2">Final check: confirming wipes vault.json, vault.key and the keystore master key immediately.</string>
+    <string name="reset_final">Wipe everything</string>
 </resources>

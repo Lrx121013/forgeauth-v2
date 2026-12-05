@@ -286,6 +286,24 @@ class ForgeViewModel : ViewModel() {
         viewModelScope.launch { settings.setBiometricEnabled(bio); settings.setWizardDone(true) }
     }
 
+    /** 助记词导出（§5.1）：生成 16B 熵 → 12 词，并把 wMn 写进信封、pinMode=mnemonic。 */
+    suspend fun exportMnemonic(): Pair<String, Boolean> {
+        val entropy = com.lrxstudio.forgeauth.core.Crypto.randomBytes(16)
+        val words = com.lrxstudio.forgeauth.core.Mnemonic.ENGLISH.toMnemonic(entropy)
+        val ok = repo.setMnemonicCopy(true, words)
+        if (ok) settings.setPinMode("mnemonic")
+        return words to ok
+    }
+
+    suspend fun disableMnemonic() {
+        repo.setMnemonicCopy(false)
+        settings.setPinMode("reset")
+    }
+
+    /** 恢复模式登录委派（锁屏「用助记词恢复」入口）。 */
+    fun recover(words: String, onResult: (com.lrxstudio.forgeauth.core.MnemonicRecovery) -> Unit) =
+        viewModelScope.launch { onResult(VaultDI.lock.recoverWithMnemonic(words)) }
+
     companion object {
         const val TRASH_DAYS = 30L
     }

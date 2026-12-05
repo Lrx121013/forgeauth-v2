@@ -9,6 +9,8 @@ import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
@@ -20,7 +22,10 @@ import com.lrxstudio.forgeauth.integration.Dlp
 import com.lrxstudio.forgeauth.ui.state.ProcessLifecycleObserver
 import com.lrxstudio.forgeauth.integration.ShortcutHandler
 import com.lrxstudio.forgeauth.ui.nav.ForgeNavHost
+import com.lrxstudio.forgeauth.ui.state.AppBridge
 import com.lrxstudio.forgeauth.ui.state.ForgeViewModel
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.CoroutineScope
 import com.lrxstudio.forgeauth.ui.theme.AnimLevelForSkin
 import com.lrxstudio.forgeauth.ui.theme.ForgeAppTheme
 import com.journeyapps.barcodescanner.CaptureActivity
@@ -51,6 +56,8 @@ class MainActivity : FragmentActivity() {
             Dlp.apply(window, flagSecure)
 
             ForgeAppTheme(kind, dark, accent, AnimLevelForSkin.valueOf(anim.name)) {
+                if (showMnemonic) MnemonicDialog(vm)
+                if (showResetStep != 0) ResetDialogs(vm)
                 ForgeNavHost(
                     vm = vm,
                     prefilledUri = prefilledUri,
@@ -178,9 +185,60 @@ class MainActivity : FragmentActivity() {
     private fun viewModelStoreVM(): ForgeViewModel =
         androidx.lifecycle.ViewModelProvider(this)[ForgeViewModel::class.java]
 
-    private fun mnemonicLauncher() { /* 里程碑⑥接助记词生成/展示对话框 */ }
-    private fun resetDialog(@Suppress("UNUSED_PARAMETER") vm: ForgeViewModel) { /* 双确认对话框 */ }
-    private fun changePinSheet(@Suppress("UNUSED_PARAMETER") vm: ForgeViewModel) { /* PIN 修改面板 */ }
+    @androidx.compose.runtime.Composable
+    private fun mnemonicLauncherWrap(vm: ForgeViewModel) { MnemonicDialog(vm) }
+
+    private fun mnemonicLauncher() { showMnemonic = true }
+    private var showMnemonic by mutableStateOf(false)
+
+    @androidx.compose.runtime.Composable
+    private fun MnemonicDialog(vm: ForgeViewModel) {
+        if (!showMnemonic) return
+        var phrase by remember { mutableStateOf<String?>(null) }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showMnemonic = false },
+            title = { androidx.compose.material3.Text(getString(R.string.mnemonic_title)) },
+            text = {
+                androidx.compose.foundation.layout.Column {
+                    val p = phrase
+                    if (p == null) androidx.compose.material3.Text(getString(R.string.mnemonic_warn))
+                    else androidx.compose.material3.Text(p)
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    if (phrase == null) scope.launch { phrase = vm.exportMnemonic().first }
+                    else showMnemonic = false
+                }) { androidx.compose.material3.Text(getString(
+                    if (phrase == null) R.string.wire_confirm else R.string.mnemonic_done)) }
+            },
+        )
+    }
+
+    private fun resetDialog(vm: ForgeViewModel) { showResetStep = 1 }
+    private var showResetStep by mutableStateOf(0)
+
+    @androidx.compose.runtime.Composable
+    private fun ResetDialogs(vm: ForgeViewModel) {
+        // 双确认（§15：重置抹除双确认）
+        if (showResetStep == 1) androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showResetStep = 0 },
+            title = { androidx.compose.material3.Text(getString(R.string.warn_title)) },
+            text = { androidx.compose.material3.Text(getString(R.string.reset_warn1)) },
+            confirmButton = { androidx.compose.material3.TextButton({ showResetStep = 2 }) {
+                androidx.compose.material3.Text(getString(R.string.wire_confirm)) } },
+        )
+        if (showResetStep == 2) androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showResetStep = 0 },
+            title = { androidx.compose.material3.Text(getString(R.string.warn_title)) },
+            text = { androidx.compose.material3.Text(getString(R.string.reset_warn2)) },
+            confirmButton = { androidx.compose.material3.TextButton({
+                AppBridge.wipeEverything(this); showResetStep = 0 }) {
+                androidx.compose.material3.Text(getString(R.string.reset_final)) } },
+        )
+    }
+
+    private fun changePinSheet(vm: ForgeViewModel) { /* 走 LockScreen 的 setPins 流；向导外暂以重置口令复用 */ }
 
     private fun toastShort(res: Int) =
         android.widget.Toast.makeText(this, res, android.widget.Toast.LENGTH_SHORT).show()

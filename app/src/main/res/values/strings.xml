@@ -144,4 +144,10 @@
     <string name="sc_search">搜索</string>
     <string name="sc_lock">锁定</string>
     <string name="widget_desc">ForgeAuth 单码卡片</string>
+    <string name="mnemonic_title">助记词备份</string>
+    <string name="mnemonic_warn">将生成一组 12 个英文单词。请离线抄写并保管——它能在新设备恢复你的保险库。确定生成？</string>
+    <string name="mnemonic_done">我已抄写完毕</string>
+    <string name="reset_warn1">重置会删除本机全部账目与密钥，且不可恢复。继续？</string>
+    <string name="reset_warn2">最后确认：输入框外的「重置」将立即抹除 vault.json、vault.key 与 Keystore 主密钥。</string>
+    <string name="reset_final">确认抹除</string>
 </resources>
