@@ -18,3 +18,5 @@ cloud.properties
 # 诊断产物
 crash-*.txt
 local.properties
+app/keystore/
+app/keystore/*

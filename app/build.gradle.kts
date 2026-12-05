@@ -61,7 +61,9 @@ android {
             isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             val sc = signingConfigs.getByName("releaseCfg")
-            if (sc.storeFile != null) signingConfig = sc
+            // CI 兜底（§11）：无 KEYSTORE secrets 时用 debug 签名出「可安装」包——
+            // 不签名的 release APK 在设备上就是「解析包时出现问题」
+            signingConfig = if (sc.storeFile != null) sc else signingConfigs.getByName("debug")
         }
     }
 
