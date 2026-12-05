@@ -16,6 +16,11 @@ create policy "own vault" on public.vaults
     with check ((auth.uid()::text) = uid);
 -- 无 anon 策略：匿名对 vaults 完全不可见（§9.1）
 
+-- 表级权限（GRANT）——2026-12-05 线上核查缺失（RLS 正确但 PostgREST 在策略前先拒），补齐：
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.vaults to authenticated;   -- RLS own vault 仍限本人
+grant insert on public.feedbacks to anon, authenticated;                  -- 仅插入，与 policy 一致
+
 create table if not exists public.feedbacks (
     id         uuid primary key default gen_random_uuid(),
     content    text,
