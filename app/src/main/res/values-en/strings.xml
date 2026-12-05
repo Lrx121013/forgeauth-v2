@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_title">An error occurred</string>
+    <string name="crash_channel">Crash reports</string>
+    <string name="crash_text">Log saved locally on this device</string>
+    <string name="clipboard_channel">Clipboard guard</string>
+    <string name="clipboard_running">Code will be cleared after the timeout</string>
+    <string name="tile_label">Lock vault</string>
+</resources>

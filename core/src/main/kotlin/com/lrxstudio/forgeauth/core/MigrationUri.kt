@@ -43,7 +43,7 @@ object MigrationUri {
         ByteArray(data.size) { i -> (data[i].toInt() xor key[i % key.size].toInt()).toByte() }
 
     /** 供 Backup.detectFormat 使用：首字节是否像 protobuf field1(len-delim)（§13-11 两态）。 */
-    internal fun looksLikePayload(bytes: ByteArray): Boolean =
+    fun looksLikePayload(bytes: ByteArray): Boolean =
         bytes.isNotEmpty() && (bytes[0].toInt() and 0xFF) == 0x0A
 
     /** 顶层解析：期望首个字段是 field1/wire2(entry)。返回 null = 不是合法明文 protobuf。 */
@@ -166,7 +166,7 @@ object MigrationUri {
     }
 
     /** 供 detectFormat 复用 XOR 逻辑（§13-11）。 */
-    internal fun xorMigration(d: ByteArray): ByteArray = xor(d, XOR_KEY)
+    fun xorMigration(d: ByteArray): ByteArray = xor(d, XOR_KEY)
 
     private fun encodeEntry(a: OtpAccount): List<Byte> {
         val out = ArrayList<Byte>()

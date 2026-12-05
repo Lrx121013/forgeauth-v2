@@ -79,4 +79,9 @@ object Crypto {
 
     /** 用完即毁（§5.1「明文只短暂驻内存、用完 fill(0)」）。 */
     fun wipe(bytes: ByteArray) = bytes.fill(0)
+
+    /** 标准 base64（无换行）。信封 wKs/wMn 与云侧 v1 字段共用（§5.1 / §9.3）。 */
+    fun toBase64(b: ByteArray): String = java.util.Base64.getEncoder().encodeToString(b)
+
+    fun fromBase64(s: String): ByteArray = java.util.Base64.getDecoder().decode(s)
 }
