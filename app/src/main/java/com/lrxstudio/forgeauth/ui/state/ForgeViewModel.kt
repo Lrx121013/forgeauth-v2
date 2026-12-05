@@ -259,7 +259,7 @@ class ForgeViewModel : ViewModel() {
     /** 把当前库落盘并返回其磁盘密文的 base64（即 vault.json 原文）。 */
     suspend fun encryptForCloud(data: VaultData): String {
         repo.save(data)
-        val cipherBytes = java.io.File(appFilesDir, "vault.json").readBytes()
+        val cipherBytes = java.io.File(ForgeVMHolder.filesDir, "vault.json").readBytes()
         return android.util.Base64.encodeToString(cipherBytes, android.util.Base64.NO_WRAP)
     }
 
@@ -276,7 +276,6 @@ class ForgeViewModel : ViewModel() {
         return true
     }
 
-    var appFilesDir: java.io.File = java.io.File("/data/data/com.lrxstudio.forgeauth/files")
 
     /** 向导语言步：0=跟随系统 1=zh 2=en（§5.3 langOverride）。 */
     fun setLangFromWizard(idx: Int) = viewModelScope.launch {
@@ -290,4 +289,9 @@ class ForgeViewModel : ViewModel() {
     companion object {
         const val TRASH_DAYS = 30L
     }
+}
+
+/** Application 注入的文件目录持有器（云 push 读密文原文用）。 */
+object ForgeVMHolder {
+    @Volatile var filesDir: java.io.File = java.io.File("/tmp")
 }

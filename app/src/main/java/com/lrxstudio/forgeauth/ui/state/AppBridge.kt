@@ -18,6 +18,7 @@ object AppBridge {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     fun attach(context: Context) {
+        ForgeVMHolder.filesDir = context.applicationContext.filesDir
         GlobalLock.bind(VaultDI.settings)
         // 退后台触发锁（§5.2：磁贴/捷径/退后台均可触发）
         ProcessLifecycleObserver.onBackground = { GlobalLock.lock() }

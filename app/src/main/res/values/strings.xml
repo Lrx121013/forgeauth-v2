@@ -137,4 +137,7 @@
     <string name="feedback_send">提交</string>
     <string name="feedback_sent">已提交，感谢！</string>
     <string name="cloud_disabled_hint">当前构建未注入 Supabase 配置，云功能已禁用。</string>
+    <string name="biometric_title">验证身份</string>
+    <string name="biometric_use_pin">使用密码</string>
+    <string name="import_failed">导入失败：格式不支持或文件损坏</string>
 </resources>

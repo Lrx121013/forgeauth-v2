@@ -136,4 +136,7 @@
     <string name="feedback_send">Send</string>
     <string name="feedback_sent">Sent, thank you!</string>
     <string name="cloud_disabled_hint">This build has no Supabase config; cloud features are disabled.</string>
+    <string name="biometric_title">Verify identity</string>
+    <string name="biometric_use_pin">Use passcode</string>
+    <string name="import_failed">Import failed: unsupported format or corrupted file</string>
 </resources>
