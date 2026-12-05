@@ -251,6 +251,33 @@ class ForgeViewModel : ViewModel() {
     fun setBiometric(v: Boolean) = viewModelScope.launch { settings.setBiometricEnabled(v) }
     fun setWizardDone() = viewModelScope.launch { settings.setWizardDone(true) }
     fun setPerAccountDefault(v: Boolean) = viewModelScope.launch { settings.setPerAccountLockDefault(v) }
+
+    // ---- 云桥接（端到端红线：v1 = vault.json 密文原文 base64，服务器零明文）----
+
+    suspend fun repoLoad(): VaultData? = repo.load()
+
+    /** 把当前库落盘并返回其磁盘密文的 base64（即 vault.json 原文）。 */
+    suspend fun encryptForCloud(data: VaultData): String {
+        repo.save(data)
+        val cipherBytes = java.io.File(appFilesDir, "vault.json").readBytes()
+        return android.util.Base64.encodeToString(cipherBytes, android.util.Base64.NO_WRAP)
+    }
+
+    /** pull 回来的密文：本机 DEK 解密合并落盘；失败返回 false。 */
+    suspend fun applyCloudCipher(b64: String): Boolean {
+        val dek = repo.currentDek() ?: return false
+        val remote = try {
+            val plain = com.lrxstudio.forgeauth.core.Crypto.aesGcmDecrypt(dek, android.util.Base64.decode(b64, android.util.Base64.NO_WRAP))
+            kotlinx.serialization.json.Json.decodeFromString<VaultData>(plain.decodeToString())
+        } catch (_: Exception) { return false }
+        val local = repo.load() ?: return false
+        val merged = com.lrxstudio.forgeauth.core.Backup.merge(remote, local.accounts).vault
+        repo.save(merged)
+        return true
+    }
+
+    var appFilesDir: java.io.File = java.io.File("/data/data/com.lrxstudio.forgeauth/files")
+
     /** 向导语言步：0=跟随系统 1=zh 2=en（§5.3 langOverride）。 */
     fun setLangFromWizard(idx: Int) = viewModelScope.launch {
         settings.setLangOverride(when (idx) { 1 -> "zh"; 2 -> "en"; else -> "" })
@@ -261,6 +288,6 @@ class ForgeViewModel : ViewModel() {
     }
 
     companion object {
-        const val TRASH_DAYS = 30
+        const val TRASH_DAYS = 30L
     }
 }
