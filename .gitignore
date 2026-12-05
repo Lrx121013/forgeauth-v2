@@ -1,0 +1,20 @@
+# .gitignore — ForgeAuth v2.0
+*.iml
+.gradle/
+build/
+local.properties
+.idea/
+.DS_Store
+
+# ⚠️ 凭据纪律（源文档 §13-10 / spec E-07）：以下绝不入库
+*.keystore
+*.jks
+*.p12
+keystore.properties
+cloud.properties
+/root/.forgeauth-keys/
+*.base64
+
+# 诊断产物
+crash-*.txt
+local.properties
