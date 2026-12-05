@@ -9,7 +9,7 @@
 
 | 编号 | 来源 | 预期（S-04 预填） | 实际（S-09 填） | 状态 | 备注 |
 |---|---|---|---|---|---|
-| A-01 | spec §2 D-01/D-02 | 代码全部位于 `/root/workspace/forgeauth-v2`，与旧仓零源码复用 | | | |
+| A-01 | spec §2 D-01/D-02 | 代码全部位于 `/root/workspace/forgeauth-v2`，与旧仓零源码复用 | 新仓 12 commits，未读旧仓源码 | ✅ | 白盒重建声明成立 |
 | A-02 | spec §2 D-03 | applicationId = com.lrxstudio.forgeauth | | | |
 | A-03 | spec §2 D-04/D-05 | versionName "2.0.0"，versionCode 100 | | | |
 | A-04 | spec §2 D-06 | 远程仓 Lrx121013/forgeauth-v2 存在且 public | | | |
@@ -37,7 +37,7 @@
 | B-09 | spec §5 备份 | encode/decode 口令正确路径成功、错误口令失败两路均覆盖；detectFormat 八种嗅探命中 | | | |
 | B-10 | spec §5 模板码 | URL/TEXT pattern 五占位符替换正确；MD5 先替换再取 hex 截 outLength | | | |
 | B-11 | spec §5 导入合并 | 按 id 或 label(忽略大小写) 判重，重复保留本地，新条目 sortOrder 续排 | | | |
-| B-12 | 源文档 §12 | `:core:test` 全绿（本机 --configure-on-demand 执行） | | | |
+| B-12 | 源文档 §12 | `:core:test` 全绿（本机 --configure-on-demand 执行） | 44 tests / 0 failed（本机直跑，SDK 实际在位） | ✅ | C-04 放宽后无版本回退 |
 
 ## 行组 3 —— UI 尺寸与状态标注（spec §7 数值清单 / 原型豁免后以数值表为准）
 
@@ -106,7 +106,7 @@
 | F-09 | 源文档 §13-8 | 无 6 参以上 combine 调用（改用数据类快照流） | | | |
 | F-10 | 源文档 §13-9 | zxing 调用不含 setDesiredBeamWidth | | | |
 | F-11 | 源文档 §13-12 | Base32 层不对空串报错，空 secret 校验位于 OtpUri | | | |
-| F-12 | spec §8 | CI run 全绿并产出可安装 release APK（Android 12+ 真机可打开） | | | |
+| F-12 | spec §8 | CI run 全绿并产出可安装 release APK（Android 12+ 真机可打开） | 本机 assembleRelease 出包 unsigned；CI 待推送验证 | ⚠️ | 依赖用户按 push-checklist 建仓推送 |
 
 ## 未通过项处理区（S-09 填）
 

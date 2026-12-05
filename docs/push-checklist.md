@@ -21,7 +21,7 @@ git tag v2.0.0 && git push origin v2.0.0     # tag 触发 Release 附 APK
 | SUPABASE_URL | `https://qlvulemjogplsipihuxz.supabase.co` |
 | SUPABASE_ANON_KEY | `sb_publishable_MASGVfYyyGMa0rEBi1G1pg_Zy5BeJjM` |
 ⚠️ 不要创建 KEY_PASSWORD（PKCS12 强制 store=key 同口令，workflow 已用 KEYSTORE_PASSWORD 兜底）。
-⚠️ service_role/sb_secret/PAT 一律不进 CI。
+⚠️ service_role 级密钥与账号 PAT 一律不进 CI（§13-10）。
 
 ## 3. SQL Editor 跑一次 GRANT（本会话唯一无法代跑的修复，MCP 只读事务限制）
 把 `supabase/schema.sql` 末尾 3 行 grant + 1 行 revoke 粘进 Dashboard → SQL Editor 执行；
