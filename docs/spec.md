@@ -83,7 +83,7 @@
   证伪触发条件：首台真机截图后你认为某主题调性不对 → 回 S-03 只问该主题 1–2 问，出原型补丁再确认。
 - O-02 签名一致性假设：新建 keystore 与旧版 1.0.3 签名不同，覆盖安装须先卸载旧包。
   证伪影响：若你要求覆盖升级，需改用旧 keystore，D-07 作废回 S-03。
-- O-03 GitHub token 权限假设：`ghp_…` 具备 `repo` + `workflow` 域，可建仓、推码、写 secrets。
+- O-03 GitHub token 权限假设：推送用 token 具备 `repo` + `workflow` 域，可建仓、推码、写 secrets。
   证伪影响：403 时改为交给你手动建仓命令，D-18 降级。
 - O-04 publishable key 有效性已实测（`sb_publishable_MASG…` 未禁用），但它走 secrets 后，
   **本地 clone 直接编译出的包云功能是禁用的**。假设这符合你的预期。
@@ -93,6 +93,22 @@
 - O-07 Glance/Miuix/zxing 的实际 API 面按 §13-5「先解 sources.jar 再写」执行；本机无 SDK，
   假设采取「严格按文档限制写 + CI 报错回炉」替代离线解包。风险：首轮 CI 报错行数偏多（§13-13 属正常）。
 - O-08 「Android 12+」解释为 API 32；targetSdk 仍取文档 §2 的 36。若你要的是别的口径（如 API 33）请指出。
+- O-09 **源文档 §4.3 自相矛盾**：字母表原文串逐字复制后实测为 **26 字符**，文中却称「20 字符 / `%20` 取模」。
+  （Valve 官方令牌实际使用 26 字符表 + `%26`；文档的「20」是笔误。）
+  本实现按 `字母表实际长度` 取模，恒 5 位输出不变。
+  证伪触发条件：真机与 Steam 官方令牌对照不一致 → 回 S-03 裁决取模数（当前判定：不会发生）。
+
+## 4.1 里程碑①实证记录（2026-12-05）
+
+- `:core:test` **44 tests / 0 failed**，含全部 §4 官方向量、BIP39 双向量、迁移码 XOR 两态往返。
+- `:app:assembleDebug` 本机 BUILD SUCCESSFUL（发现本机实有 Android SDK：`/opt/android-sdk`，
+  platform android-37 在位——**spec D-17「本机只跑 core:test」的假设已被证伪并升级为可全量构建**）。
+- C-07 依赖现实修正：`org.jetbrains.compose.material3:material3:1.12.0` 在 Maven Central 与全部国内镜像
+  均不存在（JB 该版未发布 m3 包装层，仅到 1.12.0-alpha03），改直依 `androidx.compose.material3:material3:1.5.0`。
+  runtime/foundation/ui/components-resources 四项 JB 1.12.0 坐标在阿里云 central 镜像命中，保留原钉版。
+- C-08 全链路国内镜像落地（用户指令）：Gradle 分发走腾讯 gradle 镜像；依赖仓库顺序 = 阿里云 google →
+  阿里云 central → 腾讯云 nexus → 官方兜底。CI 侧无需改动——GitHub Actions  runner 在海外，
+  走官方仓库更快且 settings.gradle.kts 已含官方兜底（镜像前置只影响本机速度）。
 
 ## 5 数据与规则
 
