@@ -251,6 +251,10 @@ class ForgeViewModel : ViewModel() {
     fun setBiometric(v: Boolean) = viewModelScope.launch { settings.setBiometricEnabled(v) }
     fun setWizardDone() = viewModelScope.launch { settings.setWizardDone(true) }
     fun setPerAccountDefault(v: Boolean) = viewModelScope.launch { settings.setPerAccountLockDefault(v) }
+    /** 向导语言步：0=跟随系统 1=zh 2=en（§5.3 langOverride）。 */
+    fun setLangFromWizard(idx: Int) = viewModelScope.launch {
+        settings.setLangOverride(when (idx) { 1 -> "zh"; 2 -> "en"; else -> "" })
+    }
     fun finishWizard(pinReal: String, pinFake: String?, bio: Boolean) {
         setInitialPins(pinReal, pinFake)
         viewModelScope.launch { settings.setBiometricEnabled(bio); settings.setWizardDone(true) }
